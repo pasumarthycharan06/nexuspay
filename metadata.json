@@ -1,0 +1,6 @@
+{
+  "name": "NexusPay",
+  "description": "Automate payroll, HR, IT and spend in one place. NexusPay helps startups save time and stay compliant.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
