@@ -10,7 +10,7 @@ export const NavBar: React.FC<NavBarProps> = ({ onOpenAuth }) => {
     <nav className="mx-auto flex max-w-6xl items-center justify-between px-6 pt-6">
       <div className="flex items-center gap-2 text-lg font-semibold text-white">
         <span className="grid h-8 w-8 place-items-center rounded-lg bg-white/15 text-white font-bold">
-          Z
+          N
         </span>
         <span>NexusPay</span>
       </div>

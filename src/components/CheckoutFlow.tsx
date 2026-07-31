@@ -813,61 +813,33 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                             </div>
                           </div>
 
-                          {/* Realistic QR SVG */}
-                          <div className="mx-auto flex max-w-[210px] flex-col items-center justify-center rounded-2xl bg-slate-50 p-4 border border-slate-200 shadow-inner">
-                            <div className="p-2 bg-white rounded-xl shadow-xs">
-                              <svg
-                                className="h-36 w-36 text-slate-900"
-                                viewBox="0 0 100 100"
-                                fill="currentColor"
-                              >
-                                <rect x="0" y="0" width="28" height="28" rx="4" />
-                                <rect x="4" y="4" width="20" height="20" fill="white" rx="2" />
-                                <rect x="8" y="8" width="12" height="12" fill="currentColor" rx="1" />
+                          {/* Ultra Realistic QR Code Image & Laser Scanner Container */}
+                          <div className="mx-auto flex max-w-[240px] flex-col items-center justify-center rounded-2xl bg-white p-4 border border-slate-200 shadow-lg relative overflow-hidden">
+                            {/* Laser Scanner Line */}
+                            <div className="qr-scanner-line" />
 
-                                <rect x="72" y="0" width="28" height="28" rx="4" />
-                                <rect x="76" y="4" width="20" height="20" fill="white" rx="2" />
-                                <rect x="80" y="8" width="12" height="12" fill="currentColor" rx="1" />
-
-                                <rect x="0" y="72" width="28" height="28" rx="4" />
-                                <rect x="4" y="76" width="20" height="20" fill="white" rx="2" />
-                                <rect x="8" y="80" width="12" height="12" fill="currentColor" rx="1" />
-
-                                <rect x="34" y="4" width="8" height="8" />
-                                <rect x="46" y="4" width="8" height="8" />
-                                <rect x="58" y="4" width="8" height="8" />
-                                <rect x="34" y="16" width="8" height="8" />
-                                <rect x="50" y="16" width="14" height="8" />
-
-                                <rect x="4" y="34" width="8" height="8" />
-                                <rect x="16" y="34" width="12" height="8" />
-                                <rect x="34" y="34" width="16" height="16" />
-                                <rect x="58" y="34" width="12" height="8" />
-                                <rect x="76" y="34" width="16" height="8" />
-
-                                <rect x="4" y="46" width="12" height="8" />
-                                <rect x="20" y="46" width="8" height="8" />
-                                <rect x="54" y="46" width="8" height="12" />
-                                <rect x="70" y="46" width="12" height="8" />
-
-                                <rect x="34" y="54" width="8" height="12" />
-                                <rect x="46" y="58" width="12" height="8" />
-                                <rect x="66" y="58" width="8" height="8" />
-                                <rect x="82" y="58" width="12" height="8" />
-
-                                <rect x="34" y="72" width="12" height="8" />
-                                <rect x="50" y="72" width="8" height="12" />
-                                <rect x="62" y="72" width="16" height="8" />
-                                <rect x="82" y="72" width="12" height="16" />
-
-                                {/* Center Badge */}
-                                <rect x="42" y="42" width="16" height="16" fill="white" rx="3" />
-                                <rect x="44" y="44" width="12" height="12" fill="#7c3aed" rx="2" />
-                              </svg>
+                            <div className="p-2 bg-white rounded-xl shadow-xs border border-slate-100 relative">
+                              <img
+                                src="https://play-lh.googleusercontent.com/NZOpuwiQR1KSxfsulhzTfW11w8edW_tVNhPnSd9oMxhllfLmDWFIamcUC7zmTuQdHHpwv0Rmeb8E_TGCclIH-g"
+                                alt="UPI Payment QR Code"
+                                className="h-44 w-44 object-contain rounded-lg shadow-2xs"
+                              />
                             </div>
 
-                            <div className="mt-2 text-[10px] font-mono font-bold text-slate-700">
-                              UPI ID: nexuspay@hdfcbank
+                            {/* Copyable Official UPI ID */}
+                            <div className="mt-3 flex items-center justify-between w-full bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200 text-xs">
+                              <span className="font-mono font-bold text-slate-800 text-[11px]">nexuspay@hdfcbank</span>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  navigator.clipboard?.writeText('nexuspay@hdfcbank');
+                                  setCopiedAccount(true);
+                                  setTimeout(() => setCopiedAccount(false), 2000);
+                                }}
+                                className="text-[10px] font-bold text-blue-600 hover:text-blue-800 px-2 py-0.5 rounded bg-blue-50 border border-blue-200 cursor-pointer"
+                              >
+                                {copiedAccount ? 'Copied!' : 'Copy ID'}
+                              </button>
                             </div>
                           </div>
 

@@ -45,7 +45,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ mode, selectedPlan, onClos
         {/* Header Logo */}
         <div className="flex items-center gap-2 text-lg font-semibold">
           <span className="grid h-8 w-8 place-items-center rounded-lg bg-brand text-brand-foreground font-bold">
-            Z
+            N
           </span>
           <span>NexusPay</span>
         </div>

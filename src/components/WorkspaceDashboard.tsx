@@ -25,11 +25,12 @@ import {
 import { DashboardOverview } from './views/DashboardOverview';
 import { EmployeeDirectoryView } from './views/EmployeeDirectoryView';
 import { AttendanceLeaveView } from './views/AttendanceLeaveView';
-import { PayrollView } from './views/PayrollView';
+import PayrollView from './views/PayrollView';
 import { PerformanceView } from './views/PerformanceView';
 import { ReportsAnalyticsView } from './views/ReportsAnalyticsView';
 import { SettingsView } from './views/SettingsView';
 import { HelpCenterView } from './views/HelpCenterView';
+import { NexusPayProvider } from '../context/NexusPayContext';
 
 interface WorkspaceDashboardProps {
   companyName: string;
@@ -123,17 +124,18 @@ export const WorkspaceDashboard: React.FC<WorkspaceDashboardProps> = ({ companyN
   });
   
   return (
-    <div className="min-h-screen bg-[#f7f8fb] text-slate-900 font-sans flex flex-col md:flex-row antialiased">
+    <NexusPayProvider>
+      <div className="min-h-screen bg-[#f7f8fb] text-slate-900 font-sans flex flex-col md:flex-row antialiased">
       {/* LEFT SIDEBAR */}
       <aside className="w-full md:w-64 bg-white border-r border-slate-200/80 flex flex-col shrink-0">
         {/* Brand Logo & Name */}
         <div className="p-6 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="grid h-8 w-8 place-items-center rounded-xl bg-blue-600 text-white shadow-md shadow-blue-500/20">
-              <Sparkles className="h-4.5 w-4.5" />
+            <div className="grid h-8 w-8 place-items-center rounded-xl bg-blue-600 text-white font-extrabold text-sm shadow-md shadow-blue-500/20">
+              N
             </div>
             <span className="text-xl font-extrabold tracking-tight text-slate-900">
-              Humaine
+              NexusPay
             </span>
           </div>
         </div>
@@ -476,5 +478,8 @@ export const WorkspaceDashboard: React.FC<WorkspaceDashboardProps> = ({ companyN
       </div>
 
     </div>
+    </NexusPayProvider>
   );
 };
+
+export default WorkspaceDashboard;

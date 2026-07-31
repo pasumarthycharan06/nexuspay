@@ -23,7 +23,7 @@ export const LoadingSplash: React.FC = () => {
           className="grid h-10 w-10 place-items-center rounded-lg bg-highlight text-highlight-foreground font-bold text-lg"
           style={{ animation: 'zpulse 1.2s ease-in-out infinite' }}
         >
-          Z
+          N
         </span>
         <span className="text-xl font-semibold tracking-tight">NexusPay</span>
       </div>
