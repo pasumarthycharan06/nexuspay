@@ -36,6 +36,12 @@ export default function App() {
     setAuthMode(null);
   };
 
+  // Called when AuthModal login/register succeeds — enters the dashboard
+  const handleLoginSuccess = (companyName: string) => {
+    setAuthMode(null);
+    setActiveCompany(companyName || 'Lead Inc.');
+  };
+
   const handleCheckoutSuccess = (companyName: string) => {
     setShowCheckoutFlow(false);
     setActiveCompany(companyName || 'Acme Technologies');
@@ -80,11 +86,12 @@ export default function App() {
       {/* Call to Action Banner & Footer */}
       <CallToAction onOpenAuth={handleOpenAuth} />
 
-      {/* Auth Modal for Sign In */}
+      {/* Auth Modal for Sign In — now wired to real MySQL login */}
       <AuthModal
         mode={authMode}
         selectedPlan={selectedPlan}
         onClose={handleCloseAuth}
+        onLoginSuccess={handleLoginSuccess}
       />
 
       {/* Full Onboarding & Pro Payment Checkout Flow */}
@@ -98,4 +105,3 @@ export default function App() {
     </div>
   );
 }
-

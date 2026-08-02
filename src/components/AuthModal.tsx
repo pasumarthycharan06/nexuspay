@@ -1,13 +1,15 @@
 import React, { useState } from 'react';
 import { AuthMode } from '../types';
+import { Loader2 } from 'lucide-react';
 
 interface AuthModalProps {
   mode: AuthMode;
   selectedPlan?: string;
   onClose: () => void;
+  onLoginSuccess: (companyName: string) => void;
 }
 
-export const AuthModal: React.FC<AuthModalProps> = ({ mode, selectedPlan, onClose }) => {
+export const AuthModal: React.FC<AuthModalProps> = ({ mode, selectedPlan, onClose, onLoginSuccess }) => {
   const [activeTab, setActiveTab] = useState<'signin' | 'signup'>(
     mode === 'signin' ? 'signin' : 'signup'
   );
@@ -15,17 +17,69 @@ export const AuthModal: React.FC<AuthModalProps> = ({ mode, selectedPlan, onClos
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
   const [company, setCompany] = useState('');
-  const [submitted, setSubmitted] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [success, setSuccess] = useState(false);
 
   if (!mode) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmitted(true);
-    setTimeout(() => {
-      setSubmitted(false);
-      onClose();
-    }, 2000);
+    setError('');
+    setLoading(true);
+
+    try {
+      if (activeTab === 'signin') {
+        // ── REAL LOGIN against MySQL ──────────────────────────────
+        const res = await fetch('http://localhost:3001/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: email.trim(), password }),
+        });
+        const data = await res.json();
+
+        if (!data.success) {
+          setError(data.error || 'Login failed. Please check your credentials.');
+          setLoading(false);
+          return;
+        }
+
+        setSuccess(true);
+        setTimeout(() => {
+          onClose();
+          onLoginSuccess(data.data.companyName || 'NexusPay Inc.');
+        }, 1200);
+
+      } else {
+        // ── REAL REGISTER against MySQL ───────────────────────────
+        const res = await fetch('http://localhost:3001/api/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: email.trim(),
+            password,
+            companyName: company || 'My Company',
+            fullName: name,
+          }),
+        });
+        const data = await res.json();
+
+        if (!data.success) {
+          setError(data.error || 'Registration failed. Please try again.');
+          setLoading(false);
+          return;
+        }
+
+        setSuccess(true);
+        setTimeout(() => {
+          onClose();
+          onLoginSuccess(data.data.companyName || company || 'My Company');
+        }, 1200);
+      }
+    } catch (err) {
+      setError('Cannot connect to server. Make sure the backend is running on port 3001.');
+      setLoading(false);
+    }
   };
 
   return (
@@ -50,18 +104,18 @@ export const AuthModal: React.FC<AuthModalProps> = ({ mode, selectedPlan, onClos
           <span>NexusPay</span>
         </div>
 
-        {submitted ? (
+        {success ? (
           <div className="py-10 text-center">
             <div className="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-full bg-emerald-100 text-emerald-600 text-xl font-bold">
               ✓
             </div>
             <h3 className="text-xl font-semibold">
-              {activeTab === 'signin' ? 'Welcome back!' : 'Account setup initiated!'}
+              {activeTab === 'signin' ? 'Welcome back!' : 'Account created!'}
             </h3>
             <p className="mt-2 text-sm text-muted-foreground">
               {activeTab === 'signin'
                 ? 'Redirecting to your NexusPay dashboard...'
-                : `Thank you for signing up${selectedPlan ? ` for the ${selectedPlan} plan` : ''}. Check your inbox to confirm your email.`}
+                : 'Your workspace is ready. Loading dashboard...'}
             </p>
           </div>
         ) : (
@@ -70,7 +124,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ mode, selectedPlan, onClos
             <div className="mt-6 flex rounded-full bg-muted p-1 text-xs font-semibold">
               <button
                 type="button"
-                onClick={() => setActiveTab('signin')}
+                onClick={() => { setActiveTab('signin'); setError(''); }}
                 className={`flex-1 rounded-full py-2 transition cursor-pointer ${
                   activeTab === 'signin'
                     ? 'bg-card text-foreground shadow-sm'
@@ -81,7 +135,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ mode, selectedPlan, onClos
               </button>
               <button
                 type="button"
-                onClick={() => setActiveTab('signup')}
+                onClick={() => { setActiveTab('signup'); setError(''); }}
                 className={`flex-1 rounded-full py-2 transition cursor-pointer ${
                   activeTab === 'signup'
                     ? 'bg-card text-foreground shadow-sm'
@@ -92,13 +146,18 @@ export const AuthModal: React.FC<AuthModalProps> = ({ mode, selectedPlan, onClos
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+            {/* Hint for sign in */}
+            {activeTab === 'signin' && (
+              <div className="mt-4 rounded-xl bg-blue-50 border border-blue-200 px-3.5 py-2.5 text-xs text-blue-700 font-medium">
+                💡 Default credentials: <span className="font-bold">admin@nexuspay.com</span> / <span className="font-bold">admin123</span>
+              </div>
+            )}
+
+            <form onSubmit={handleSubmit} className="mt-4 space-y-4">
               {activeTab === 'signup' && (
                 <>
                   <div>
-                    <label className="block text-xs font-medium text-muted-foreground">
-                      Full Name
-                    </label>
+                    <label className="block text-xs font-medium text-muted-foreground">Full Name</label>
                     <input
                       type="text"
                       required
@@ -108,11 +167,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({ mode, selectedPlan, onClos
                       className="mt-1 w-full rounded-xl border border-input bg-background px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand"
                     />
                   </div>
-
                   <div>
-                    <label className="block text-xs font-medium text-muted-foreground">
-                      Company Name
-                    </label>
+                    <label className="block text-xs font-medium text-muted-foreground">Company Name</label>
                     <input
                       type="text"
                       required
@@ -126,13 +182,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({ mode, selectedPlan, onClos
               )}
 
               <div>
-                <label className="block text-xs font-medium text-muted-foreground">
-                  Work Email
-                </label>
+                <label className="block text-xs font-medium text-muted-foreground">Work Email</label>
                 <input
                   type="email"
                   required
-                  placeholder="amanda@company.com"
+                  placeholder="admin@nexuspay.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="mt-1 w-full rounded-xl border border-input bg-background px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand"
@@ -140,9 +194,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ mode, selectedPlan, onClos
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-muted-foreground">
-                  Password
-                </label>
+                <label className="block text-xs font-medium text-muted-foreground">Password</label>
                 <input
                   type="password"
                   required
@@ -153,6 +205,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({ mode, selectedPlan, onClos
                 />
               </div>
 
+              {/* Error Message */}
+              {error && (
+                <div className="rounded-xl bg-red-50 border border-red-200 px-3.5 py-2.5 text-xs text-red-700 font-medium">
+                  ⚠️ {error}
+                </div>
+              )}
+
               {selectedPlan && activeTab === 'signup' && (
                 <div className="rounded-xl bg-highlight/30 p-3 text-xs text-highlight-foreground border border-highlight/50">
                   Selected Plan: <span className="font-semibold">{selectedPlan}</span>
@@ -161,9 +220,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({ mode, selectedPlan, onClos
 
               <button
                 type="submit"
-                className="mt-2 w-full rounded-full bg-brand py-3 text-sm font-semibold text-brand-foreground hover:brightness-110 transition cursor-pointer shadow-md"
+                disabled={loading}
+                className="mt-2 w-full rounded-full bg-brand py-3 text-sm font-semibold text-brand-foreground hover:brightness-110 transition cursor-pointer shadow-md disabled:opacity-60 flex items-center justify-center gap-2"
               >
-                {activeTab === 'signin' ? 'Sign In' : 'Start 14-Day Free Trial'}
+                {loading && <Loader2 className="h-4 w-4 animate-spin" />}
+                {loading
+                  ? (activeTab === 'signin' ? 'Signing in...' : 'Creating account...')
+                  : (activeTab === 'signin' ? 'Sign In' : 'Start 14-Day Free Trial')}
               </button>
             </form>
           </>

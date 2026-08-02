@@ -1,11 +1,15 @@
 import React, { useState } from 'react';
 import { INDIAN_EMPLOYEES_DATA } from '../../data/indianEmployees';
+import { useNexusPay } from '../../context/NexusPayContext';
 import {
   Users,
+  Building2,
   CalendarCheck,
+  UserX,
   Award,
   DollarSign,
   TrendingUp,
+  TrendingDown,
   Plus,
   ArrowRight,
   Clock,
@@ -43,12 +47,18 @@ const SALARY_TREND_DATA = [
 export const DashboardOverview: React.FC<DashboardOverviewProps> = ({ onNavigate }) => {
   const [activeMetric, setActiveMetric] = useState<'all' | 'salary' | 'bonus'>('all');
 
-  const totalEmployees = INDIAN_EMPLOYEES_DATA.length;
-  const activeCount = INDIAN_EMPLOYEES_DATA.filter((e) => e.status === 'Active').length;
-  const presentCount = Math.round(activeCount * 0.96);
-  const attendanceRate = ((presentCount / activeCount) * 100).toFixed(1);
+  const { employees } = useNexusPay();
 
-  const totalMonthlyPayroll = INDIAN_EMPLOYEES_DATA.reduce((acc, emp) => {
+  const totalEmployees = employees.length;
+  const activeCount = employees.filter((e) => e.status === 'Active').length;
+  const onLeaveCount = employees.filter((e) => e.status === 'On Leave').length;
+  const departmentsCount = new Set(employees.map((e) => e.department)).size;
+
+  const presentCount = Math.round(activeCount * 0.96) || (totalEmployees - onLeaveCount);
+  const absentCount = totalEmployees - presentCount;
+  const attendanceRate = totalEmployees > 0 ? ((presentCount / totalEmployees) * 100).toFixed(1) : '100.0';
+
+  const totalMonthlyPayroll = employees.reduce((acc, emp) => {
     const annual = parseFloat(emp.baseSalary.replace(/[^0-9.]/g, '')) || 0;
     return acc + Math.round(annual / 12);
   }, 0);
@@ -74,6 +84,161 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({ onNavigate
   };
   return (
     <div className="space-y-6">
+      {/* Dynamic Synced KPI Top Cards (OrcaHR exact layout) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {/* Card 1: Total Employees */}
+        <div
+          onClick={() => onNavigate('Employee Directory')}
+          className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs hover:shadow-md hover:border-purple-300 transition-all duration-200 cursor-pointer space-y-3"
+        >
+          <div className="flex items-center gap-3">
+            <div className="p-2.5 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
+              <Users className="h-5 w-5" />
+            </div>
+            <div>
+              <h3 className="text-sm font-extrabold text-slate-900 leading-tight">Total Employees</h3>
+              <p className="text-[11px] text-slate-400 font-medium">Employee count includes all staff</p>
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between pt-1">
+            <span className="text-3xl font-black text-slate-900 tracking-tight">{totalEmployees}</span>
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                onNavigate('Employee Directory');
+              }}
+              className="px-3 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition flex items-center gap-1 cursor-pointer border border-slate-200/60"
+            >
+              <span>Details</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </button>
+          </div>
+
+          <div className="flex items-center gap-1.5 pt-1 text-[11px] font-bold">
+            <span className="px-1.5 py-0.5 rounded-md bg-emerald-50 text-emerald-600 font-extrabold flex items-center gap-0.5">
+              <TrendingUp className="h-3 w-3" />
+              +10%
+            </span>
+            <span className="text-slate-400 font-medium">vs Last Year</span>
+          </div>
+        </div>
+
+        {/* Card 2: Departments */}
+        <div
+          onClick={() => onNavigate('Employee Directory')}
+          className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs hover:shadow-md hover:border-blue-300 transition-all duration-200 cursor-pointer space-y-3"
+        >
+          <div className="flex items-center gap-3">
+            <div className="p-2.5 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+              <Building2 className="h-5 w-5" />
+            </div>
+            <div>
+              <h3 className="text-sm font-extrabold text-slate-900 leading-tight">Departments</h3>
+              <p className="text-[11px] text-slate-400 font-medium">Total divisions in the company</p>
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between pt-1">
+            <span className="text-3xl font-black text-slate-900 tracking-tight">{departmentsCount}</span>
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                onNavigate('Employee Directory');
+              }}
+              className="px-3 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition flex items-center gap-1 cursor-pointer border border-slate-200/60"
+            >
+              <span>Details</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </button>
+          </div>
+
+          <div className="flex items-center gap-1.5 pt-1 text-[11px] font-bold">
+            <span className="px-1.5 py-0.5 rounded-md bg-emerald-50 text-emerald-600 font-extrabold flex items-center gap-0.5">
+              <TrendingUp className="h-3 w-3" />
+              +15%
+            </span>
+            <span className="text-slate-400 font-medium">vs Last Year</span>
+          </div>
+        </div>
+
+        {/* Card 3: Today Presents */}
+        <div
+          onClick={() => onNavigate('Attendance & Leave')}
+          className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs hover:shadow-md hover:border-indigo-300 transition-all duration-200 cursor-pointer space-y-3"
+        >
+          <div className="flex items-center gap-3">
+            <div className="p-2.5 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+              <CalendarCheck className="h-5 w-5" />
+            </div>
+            <div>
+              <h3 className="text-sm font-extrabold text-slate-900 leading-tight">Today Presents</h3>
+              <p className="text-[11px] text-slate-400 font-medium">Total present employees</p>
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between pt-1">
+            <span className="text-3xl font-black text-slate-900 tracking-tight">{presentCount}</span>
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                onNavigate('Attendance & Leave');
+              }}
+              className="px-3 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition flex items-center gap-1 cursor-pointer border border-slate-200/60"
+            >
+              <span>Details</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </button>
+          </div>
+
+          <div className="flex items-center gap-1.5 pt-1 text-[11px] font-bold">
+            <span className="px-1.5 py-0.5 rounded-md bg-emerald-50 text-emerald-600 font-extrabold flex items-center gap-0.5">
+              <TrendingUp className="h-3 w-3" />
+              +20%
+            </span>
+            <span className="text-slate-400 font-medium">vs Yesterday</span>
+          </div>
+        </div>
+
+        {/* Card 4: Today Absents */}
+        <div
+          onClick={() => onNavigate('Attendance & Leave')}
+          className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs hover:shadow-md hover:border-rose-300 transition-all duration-200 cursor-pointer space-y-3"
+        >
+          <div className="flex items-center gap-3">
+            <div className="p-2.5 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
+              <UserX className="h-5 w-5 text-purple-600" />
+            </div>
+            <div>
+              <h3 className="text-sm font-extrabold text-slate-900 leading-tight">Today Absents</h3>
+              <p className="text-[11px] text-slate-400 font-medium">Total people absents today</p>
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between pt-1">
+            <span className="text-3xl font-black text-slate-900 tracking-tight">{absentCount}</span>
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                onNavigate('Attendance & Leave');
+              }}
+              className="px-3 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition flex items-center gap-1 cursor-pointer border border-slate-200/60"
+            >
+              <span>Details</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </button>
+          </div>
+
+          <div className="flex items-center gap-1.5 pt-1 text-[11px] font-bold">
+            <span className="px-1.5 py-0.5 rounded-md bg-rose-50 text-rose-600 font-extrabold flex items-center gap-0.5">
+              <TrendingDown className="h-3 w-3" />
+              -20%
+            </span>
+            <span className="text-slate-400 font-medium">vs Yesterday</span>
+          </div>
+        </div>
+      </div>
+
       {/* Welcome Banner */}
       <div className="rounded-3xl bg-linear-to-r from-blue-700 via-blue-600 to-indigo-700 p-6 sm:p-8 text-white shadow-xl relative overflow-hidden">
         <div className="relative z-10 space-y-3 max-w-2xl">
@@ -104,57 +269,6 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({ onNavigate
               Manage Attendance & Leaves
             </button>
           </div>
-        </div>
-      </div>
-
-      {/* KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div
-          onClick={() => onNavigate('Employee Directory')}
-          className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm space-y-2 hover:border-blue-400 transition cursor-pointer"
-        >
-          <div className="flex items-center justify-between text-slate-400">
-            <span className="text-xs font-semibold">Total Employees</span>
-            <Users className="h-5 w-5 text-blue-600" />
-          </div>
-          <div className="text-2xl font-black text-slate-900">{activeCount} Active</div>
-          <div className="text-[11px] font-bold text-emerald-600">{totalEmployees} Total Directory Staff</div>
-        </div>
-
-        <div
-          onClick={() => onNavigate('Attendance & Leave')}
-          className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm space-y-2 hover:border-blue-400 transition cursor-pointer"
-        >
-          <div className="flex items-center justify-between text-slate-400">
-            <span className="text-xs font-semibold">Attendance Today</span>
-            <CalendarCheck className="h-5 w-5 text-emerald-600" />
-          </div>
-          <div className="text-2xl font-black text-slate-900">{attendanceRate}% Rate</div>
-          <div className="text-[11px] text-slate-500">{presentCount} Present • {activeCount - presentCount} Absent/On Leave</div>
-        </div>
-
-        <div
-          onClick={() => onNavigate('Performance')}
-          className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm space-y-2 hover:border-blue-400 transition cursor-pointer"
-        >
-          <div className="flex items-center justify-between text-slate-400">
-            <span className="text-xs font-semibold">Avg Performance Score</span>
-            <Award className="h-5 w-5 text-amber-500" />
-          </div>
-          <div className="text-2xl font-black text-slate-900">4.85 / 5.0</div>
-          <div className="text-[11px] font-bold text-amber-600">Top-Tier Employee Reviews</div>
-        </div>
-
-        <div
-          onClick={() => onNavigate('Payroll')}
-          className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm space-y-2 hover:border-blue-400 transition cursor-pointer"
-        >
-          <div className="flex items-center justify-between text-slate-400">
-            <span className="text-xs font-semibold">Monthly Base Payroll</span>
-            <DollarSign className="h-5 w-5 text-purple-600" />
-          </div>
-          <div className="text-2xl font-black text-slate-900">${totalMonthlyPayroll.toLocaleString()}</div>
-          <div className="text-[11px] font-bold text-emerald-600">Disbursed On Schedule</div>
         </div>
       </div>
 
